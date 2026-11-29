@@ -491,7 +491,7 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
   <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="nessuno" class="on">mai</button><button data-v="banda10">banda 10%</button><button data-v="annuale">gennaio</button></div></div>
   <div class="fr"><span>Guida</span><div class="seg" style="grid-auto-flow:column"><button id="fgui" class="on" style="background:var(--carta);color:var(--blu)">avvia il tour</button><button id="fglo">glossario</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione 1.93 · 29/11/2026 · dati a ottobre 2026</div>
+  <div class="ver" id="ver">versione 1.94 · 29/11/2026 · dati a ottobre 2026</div>
   <div class="maniglia"></div>
 </div>
 <script>
@@ -720,7 +720,7 @@ function kpi(){
     `<div><div class="t">Drawdown</div><div class="n">${tw("bd",x.dd,"n:1")}<span class="pil ${tono(x.dd-s.dd)}" data-pk="bd">${tw("bdd",x.dd-s.dd,"s:1")}</span></div></div>`+
     `<div><div class="t">Rango</div><div class="n">${rg?tw("br",rg,"r"):"—"}</div></div>`);
   ritocca(document.getElementById("kpi"),cell("Rendimento (CAGR)",tw("ki",x.irr,"n:2")+"%",tw("kid",x.irr-s.irr,"s:2"),x.irr-s.irr,"ki")+
-    cell("Max drawdown medio",tw("kd",x.dd,"n:1")+"%",tw("kdd",x.dd-s.dd,"s:1"),x.dd-s.dd,"kd")+cell("Rendimento/drawdown",tw("ko",x.o2,"n:3"),tw("kod",x.o2-s.o2,"s:3"),(x.o2-s.o2)*20,"ko")+
+    cell("Max drawdown medio",tw("kd",x.dd,"n:1")+"%",tw("kdd",x.dd-s.dd,"s:1"),x.dd-s.dd,"kd")+cell("Rendimento/drawdown",tw("ko",x.o2,"n:2"),tw("kod",x.o2-s.o2,"s:2"),(x.o2-s.o2)*20,"ko")+
     /* utente 21/11: al posto del periodo peggiore la quota di periodi in cui batte l'azionario; sotto, periodo peggiore e
        drawdown piu' lungo (il tempo piu' lungo passato sotto un massimo, in uno qualsiasi dei periodi) */
     `<div><div class="t">Batte l'${AZN()}</div><div class="n">${tw("kb",par,"n:0")}%</div><span class="pil ${par>=50?"v":"g"}" data-pk="kb">dei periodi</span></div>`+
@@ -952,7 +952,7 @@ function TIPB(nome,col,fil,k,nd,v,t,media,tc){const u=k==="O"?"":"%",W=236,a=v[0
     `<line x1='${x(a)}' x2='${x(a)}' y1='21' y2='37' stroke='${col}' stroke-width='2'/><line x1='${x(b)}' x2='${x(b)}' y1='21' y2='37' stroke='${col}' stroke-width='2'/>`+
     `<rect x='${x(t.q1)}' y='20' width='${Math.max(x(t.q3)-x(t.q1),1)}' height='18' rx='4' fill='${fil}'/><rect x='${x(t.med)-1.5}' y='17' width='3' height='24' rx='1.5' fill='${col}'/>${et}</g></svg>`+
     `<div class='tr'><span>Media</span><b>${f(media,nd)}${u}</b></div><div class='tr'><span>Metà dei casi</span><b>da ${f(t.q1,nd)}${u} a ${f(t.q3,nd)}${u}</b></div></div>`;}
-const MET={I:["Rendimento annuo (CAGR) per periodo [%]",2,"il rendimento"],O:["Rendimento / drawdown per periodo",3,"il rapporto"],D:["Calo massimo per periodo [%]",1,"il drawdown"]};
+const MET={I:["Rendimento annuo (CAGR) per periodo [%]",2,"il rendimento"],O:["Rendimento / drawdown per periodo",2,"il rapporto"],D:["Calo massimo per periodo [%]",1,"il drawdown"]};
 const ASSI={};
 /* animazioni delle barre (utente): ogni barra ha una chiave (data-k); quando il grafico si ridisegna (cambio di vista,
    di metrica o di allocazione) ogni barra parte dalla forma che aveva e arriva alla nuova; quelle nuove crescono dallo
@@ -1038,7 +1038,7 @@ function boxplot(x,s){
         ${t.out.map(o=>`<div style="position:absolute;top:12px;left:${pp(o)}%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:${col};opacity:.8;pointer-events:none"></div>`).join("")}
         <div style="position:absolute;top:12px;left:${pp(r.val[k])}%;width:9px;height:9px;margin-left:-4.5px;transform:rotate(45deg);background:${col};border:1px solid #fff;pointer-events:none"></div>
         </div><span class="vl" style="${cv}">${f(r.val[k],nd)}</span></div>`;});
-    h+=`<div class="sc"><span style="position:absolute;left:0">${f(a0,nd==3?2:0)}</span><span style="position:absolute;right:0">${f(a1,nd==3?2:0)}</span></div>`;
+    h+=`<div class="sc"><span style="position:absolute;left:0">${f(a0,k==="O"?2:0)}</span><span style="position:absolute;right:0">${f(a1,k==="O"?2:0)}</span></div>`;
   }
   document.getElementById("gbox").innerHTML=h;
 }
@@ -1571,7 +1571,7 @@ tutto();
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="1.93";
+const VNUM="1.94";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   const b=document.getElementById("nuova");
