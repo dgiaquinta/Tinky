@@ -488,10 +488,10 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
   <div class="fr"><span>Orizzonte</span><div class="seg" id="oriz"><button data-v="10" class="on">10 anni</button><button data-v="20">20 anni</button></div></div>
   <div class="fr"><span>Periodi</span><div class="seg" id="vista"><button data-v="tutte" class="on">storia</button><button data-v="dal2000">dal 2000</button></div></div>
   <div class="fr"><span>Rango</span><div class="seg" id="p2k"><button data-v="1" class="on">×1</button><button data-v="2">dal 2000 ×2</button></div></div>
-  <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="nessuno" class="on">mai</button><button data-v="banda10">banda 10%</button><button data-v="annuale">gennaio</button></div></div>
+  <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="nessuno">mai</button><button data-v="banda10" class="on">banda 10%</button><button data-v="annuale">gennaio</button></div></div>
   <div class="fr"><span>Guida</span><div class="seg" style="grid-auto-flow:column"><button id="fgui" class="on" style="background:var(--carta);color:var(--blu)">avvia il tour</button><button id="fglo">glossario</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione 1.96 · 08/12/2026 · dati a ottobre 2026</div>
+  <div class="ver" id="ver">versione 1.97 · 08/12/2026 · dati a ottobre 2026</div>
   <div class="maniglia"></div>
 </div>
 <script>
@@ -523,7 +523,7 @@ const ICONA180="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5
 const S0={tf:10,oro:10,bond:10,cash:0,mix:0};let TEMA0="auto";try{TEMA0=localStorage.getItem("lump_tema")||"auto";}catch(e){}
 const TIT0="T57";   // titoli di sezione: numero nel cerchio azzurrino, titolo scuro (S3f, utente 19/11)
 let AZ0="w";try{AZ0=localStorage.getItem("lump_az")||"w";}catch(e){}
-const S={mcc:"c",az:AZ0,tit:TIT0,tema:TEMA0,var:"B",p2k:1,capo:false,finv:"d",conf:[],p00v:"2000",mcv:"b",prev:null,w:{...S0},modo:"nessuno",val:"eur",h:10,vista:"tutte",cq:0,st:false,mc:false};
+const S={mcc:"c",az:AZ0,tit:TIT0,tema:TEMA0,var:"B",p2k:1,capo:false,finv:"d",conf:[],p00v:"2000",mcv:"b",prev:null,w:{...S0},modo:"banda10",val:"eur",h:10,vista:"tutte",cq:0,st:false,mc:false};
 const f=(x,d=2)=>{if(x==null||isNaN(x))return "—";let t=x.toFixed(d);if(/^-0(\.0*)?$/.test(t))t=t.slice(1);return t.replace(".",",").replace("-","−");};
 const fs=(x,d=2)=>(+x.toFixed(d)>0?"+":"")+f(x,d);
 /* VARIANTE bond/cash (p179, utente 21/11): i fattori non si scelgono, sono il 30% della quota azionaria (20% fino alla v1.95; p201, utente 08/12); si scelgono TF, oro,
@@ -1406,7 +1406,7 @@ const GLOSS=[["Azioni","Quote di proprietà di un'azienda: si guadagna con i div
  ["Fattori","Azioni scelte con regole che storicamente hanno reso di più: quelle a buon mercato (value) e quelle in salita (momentum). Qui sono sempre il 30% della quota azionaria, metà value e metà momentum: con il 50% di azioni sono il 15% del portafoglio, con il 70% il 21%."],
  ["Trend following","Una strategia che su molti mercati (azioni, obbligazioni, valute, materie prime) compra ciò che sale e vende, anche allo scoperto, ciò che scende. Nelle crisi lunghe le azioni scendono per mesi: la strategia si mette dalla parte della discesa e guadagna. Per questo è quasi indipendente dalle azioni e fa da assicurazione. I fondi (ETF) costano di più, circa 1,5% l'anno, già tolto nei numeri: è il prezzo dell'assicurazione."],
  ["Oro","Non paga dividendi né interessi, ma è un bene reale: non può essere stampato e mantiene nel tempo un potere d'acquisto. Storicamente è un bene rifugio e può proteggere dall'inflazione. È però molto altalenante: dopo il 1980 è rimasto giù per vent'anni."],
- ["Ribilanciamento","Riportare i pesi del portafoglio a quelli iniziali vendendo ciò che è cresciuto e comprando il resto. Costa tasse."],
+ ["Ribilanciamento","Riportare i pesi del portafoglio a quelli iniziali vendendo ciò che è cresciuto e comprando il resto. Costa tasse. Qui di base a bande del 10%: solo quando un peso si allontana di oltre 10 punti, così il portafoglio non scivola verso le azioni."],
  ["Rango","La posizione del portafoglio fra i 503 possibili. Per ogni misura (rendimento annuo, drawdown e Sortino medi, su 10 e 20 anni, su tutta la storia e dal 2000) si guarda quanto il portafoglio è lontano dal migliore, da 0 (è il migliore) a 1 (è il peggiore); si sommano le distanze e la somma più bassa è il 1°. Così contano le differenze vere, non quanti portafogli ci sono in mezzo. Fra i portafogli che valgono quanto il 1° (la differenza sta nel rumore statistico) vengono prima quelli <b>robusti</b>: sopra la frontiera azioni/bond in modo netto e meglio della metà dei 503, sia prima sia dopo il 1950. Dalle impostazioni si può dare peso doppio al periodo dal 2000, se si pensa che il passato recente conti di più del lontano (una scelta, non una certezza)."],
  ["CAPE","Il prezzo della borsa diviso per gli utili medi delle aziende negli ultimi 10 anni, corretti per l'inflazione: dice quanto si paga ogni euro di utile. Più è alto, più la borsa è cara. Storicamente, partendo da valutazioni alte, i rendimenti dei 10-20 anni successivi sono stati in media più bassi: nei nostri dati chi è partito nel quarto più caro ha avuto circa 1,4% l'anno su 10 anni e 3% su 20, contro circa 8% partendo nel quarto più economico (reale, dopo le tasse). Non è una regola per il tempismo: la borsa può restare cara a lungo. Oggi il CAPE è fra i più alti della storia (circa 44)."],
  ["Sortino","Il rendimento annuo diviso per le oscillazioni dei soli mesi negativi: misura quanto si guadagna per ogni unità di discese. Più è alto, meglio è. A differenza della volatilità classica non penalizza i mesi in cui si sale."],
@@ -1577,7 +1577,7 @@ tutto();
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="1.96";
+const VNUM="1.97";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   const b=document.getElementById("nuova");
