@@ -19,12 +19,12 @@
 <style>
 :root{--blu:#0A87C8;--blut:rgba(10,135,200,.13);--bluf:rgba(10,135,200,.24);--neu:#8A919B;--nota:#8B93A1;
 --fil:rgba(140,140,140,.18);--fondo:#FAFBFC;--carta:#fff;--testo:#1F2328;--trac:#E6EDF3;
---vS:#DCF2E6;--vT:#137A4F;--rS:#FBE1E1;--rT:#B03030;--gS:#FBEFD5;--gT:#8A6408;--nS:#EEF0F3;--nT:#4A4E55;--bT:#0A87C8}
+--vS:#DCF2E6;--vT:#137A4F;--pref:#5FB28C;--prefT:#2F8F68;--prefF:rgba(95,178,140,.16);--prefF2:rgba(95,178,140,.30);--rS:#FBE1E1;--rT:#B03030;--gS:#FBEFD5;--gT:#8A6408;--nS:#EEF0F3;--nT:#4A4E55;--bT:#0A87C8}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fondo:#0E1117;--carta:#161B22;--testo:#E6EDF3;--trac:#2A313B;
---blut:rgba(10,135,200,.22);--bT:#5CB8E6;--vS:rgba(27,175,122,.20);--vT:#3CCF97;--rS:rgba(214,69,69,.20);--rT:#EF7B7B;
+--blut:rgba(10,135,200,.22);--bT:#5CB8E6;--vS:rgba(27,175,122,.20);--vT:#3CCF97;--pref:#5FB28C;--prefT:#7CC7A3;--prefF:rgba(95,178,140,.18);--prefF2:rgba(95,178,140,.32);--rS:rgba(214,69,69,.20);--rT:#EF7B7B;
 --gS:rgba(224,163,46,.20);--gT:#F0C060;--nS:rgba(140,140,140,.20);--nT:#C9CED6}}
 :root[data-theme="dark"]{--fondo:#0E1117;--carta:#161B22;--testo:#E6EDF3;--trac:#2A313B;
---blut:rgba(10,135,200,.22);--bT:#5CB8E6;--vS:rgba(27,175,122,.20);--vT:#3CCF97;--rS:rgba(214,69,69,.20);--rT:#EF7B7B;
+--blut:rgba(10,135,200,.22);--bT:#5CB8E6;--vS:rgba(27,175,122,.20);--vT:#3CCF97;--pref:#5FB28C;--prefT:#7CC7A3;--prefF:rgba(95,178,140,.18);--prefF2:rgba(95,178,140,.32);--rS:rgba(214,69,69,.20);--rT:#EF7B7B;
 --gS:rgba(224,163,46,.20);--gT:#F0C060;--nS:rgba(140,140,140,.20);--nT:#C9CED6}   /* tema scelto a mano nel pannello */
 *{box-sizing:border-box}
 body{margin:0;background:var(--fondo);color:var(--testo);font:14.5px/1.5 "Source Sans 3","Source Sans Pro",-apple-system,system-ui,sans-serif;
@@ -211,7 +211,7 @@ box-shadow:0 10px 24px rgba(16,24,40,.18);max-height:80vh;overflow-y:auto}
 .stp .rr .pm:disabled{opacity:.28}
 .stp .pm{width:26px;height:26px}.stp .vv{font-size:19px;font-weight:600;min-width:24px;line-height:1.2}
 #cnuv.fisso{position:sticky;z-index:4;margin-top:8px}
-.chips .chip.on{background:var(--blut)}
+.chips .chip.on{background:var(--blut)} .chip.pref{border-color:var(--pref);color:var(--prefT)} .chips .chip.pref.on{background:var(--prefF)} .conf .cc.pref{background:var(--prefF);color:var(--prefT)} .conf .cc.pref button{background:var(--prefF2);color:var(--prefT)} .cambio button.pref:not(.on) .x{background:var(--prefF2);color:var(--prefT)} .cambio button.pref:not(.on){border-width:1.5px;border-color:var(--pref);color:var(--prefT)}
 .cambio{display:flex;gap:6px;overflow-x:auto;margin:2px -4px 8px;padding:2px 4px;scrollbar-width:none}
 .cambio::-webkit-scrollbar{display:none}
 .cambio button{flex:0 0 auto;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600;border:1.5px solid #E8833A;color:#C0661F;background:transparent}
@@ -488,10 +488,10 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
   <div class="fr"><span>Orizzonte</span><div class="seg" id="oriz"><button data-v="10" class="on">10 anni</button><button data-v="20">20 anni</button></div></div>
   <div class="fr"><span>Periodi</span><div class="seg" id="vista"><button data-v="tutte" class="on">storia</button><button data-v="dal2000">dal 2000</button></div></div>
   <div class="fr"><span>Rango</span><div class="seg" id="p2k"><button data-v="1" class="on">×1</button><button data-v="2">dal 2000 ×2</button></div></div>
-  <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="nessuno">mai</button><button data-v="banda10" class="on">banda 10%</button><button data-v="annuale">gennaio</button></div></div>
+  <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="annuale" class="on">gennaio</button><button data-v="banda10">banda 10%</button><button data-v="nessuno">mai</button></div></div>
   <div class="fr"><span>Guida</span><div class="seg" style="grid-auto-flow:column"><button id="fgui" class="on" style="background:var(--carta);color:var(--blu)">avvia il tour</button><button id="fglo">glossario</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione 1.97 · 08/12/2026 · dati a ottobre 2026</div>
+  <div class="ver" id="ver">versione 2.02 · 08/12/2026 · dati a ottobre 2026</div>
   <div class="maniglia"></div>
 </div>
 <script>
@@ -523,7 +523,7 @@ const ICONA180="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5
 const S0={tf:10,oro:10,bond:10,cash:0,mix:0};let TEMA0="auto";try{TEMA0=localStorage.getItem("lump_tema")||"auto";}catch(e){}
 const TIT0="T57";   // titoli di sezione: numero nel cerchio azzurrino, titolo scuro (S3f, utente 19/11)
 let AZ0="w";try{AZ0=localStorage.getItem("lump_az")||"w";}catch(e){}
-const S={mcc:"c",az:AZ0,tit:TIT0,tema:TEMA0,var:"B",p2k:1,capo:false,finv:"d",conf:[],p00v:"2000",mcv:"b",prev:null,w:{...S0},modo:"banda10",val:"eur",h:10,vista:"tutte",cq:0,st:false,mc:false};
+const S={mcc:"c",az:AZ0,tit:TIT0,tema:TEMA0,var:"B",p2k:1,capo:false,finv:"d",conf:[],p00v:"2000",mcv:"b",prev:null,w:{...S0},modo:"annuale",val:"eur",h:10,vista:"tutte",cq:0,st:false,mc:false};
 const f=(x,d=2)=>{if(x==null||isNaN(x))return "—";let t=x.toFixed(d);if(/^-0(\.0*)?$/.test(t))t=t.slice(1);return t.replace(".",",").replace("-","−");};
 const fs=(x,d=2)=>(+x.toFixed(d)>0?"+":"")+f(x,d);
 /* VARIANTE bond/cash (p179, utente 21/11): i fattori non si scelgono, sono il 30% della quota azionaria (20% fino alla v1.95; p201, utente 08/12); si scelgono TF, oro,
@@ -585,6 +585,8 @@ function ranghi(p2k){p2k=p2k||S.p2k;const c=S.modo+S.val+p2k;
   ord.forEach(([s,i],j)=>{if(s!==prec){rr=j+1;prec=s;}R[rkey(TUTTI[i])]=rr;});
   return RANGO[c]=R;}
 const rkey=w=>w.mix?"b"+w.mix:w.pur?"b0":w.tf+"-"+w.oro+"-"+(w.bond||0)+"-"+(w.cash||0);
+/* la preferita (utente 08/12/2026): TF 20 · oro 15 · bond 15, nei verdi dei Treasury (testo #2F8F68, bordo #5FB28C) solo fra i preset (v2.01); si parte da lei; fra i preset col bordo verde, riconoscibile anche nella barra del confronto e nei box plot */
+const PREF={tf:20,oro:15,bond:15,cash:0},isPref=w=>!!w&&rkey(w)===rkey(PREF);
 function viola(r){const t=(r-1)/(TUTTI.length-1),a=[28,104,170],b=[110,170,220],c=[222,236,248];
   const m=(u,v,s)=>u.map((x,i)=>Math.round(x+(v[i]-x)*s));const z=t<.5?m(a,b,t*2):m(b,c,(t-.5)*2);return `rgb(${z})`;}
 
@@ -610,10 +612,10 @@ function pesi(){
   const R=ranghi(),primo=TUTTI.map(w=>[R[rkey(w)],w]).sort((a,b)=>a[0]-b[0])[0][1];
   const R0=R;
   /* preset (utente 21/11): il primo del rango scelto e due fissi, per quota azionaria crescente e, a pari quota, rango migliore */
-  const pre=[primo,{tf:10,oro:10,bond:10,cash:10},{tf:15,oro:15,bond:10,cash:0},{tf:15,oro:15,bond:15,cash:0}].filter((w,i,a)=>a.findIndex(z=>rkey(z)===rkey(w))===i).sort((a,b)=>az(a)-az(b)||R0[rkey(a)]-R0[rkey(b)]);
+  const pre=[primo,{tf:10,oro:10,bond:10,cash:10},{tf:15,oro:15,bond:10,cash:0},{tf:15,oro:15,bond:15,cash:0},PREF].filter((w,i,a)=>a.findIndex(z=>rkey(z)===rkey(w))===i).sort((a,b)=>az(a)-az(b)||R0[rkey(a)]-R0[rkey(b)]);
   const ch=[pre.map(w=>[`<b>${nome(w)}</b> (${R0[rkey(w)]}°)`,w]),
     [[`<b>${AZN()}</b>`,SP0],["<b>60/40</b>",{tf:0,oro:0,bond:0,cash:0,mix:40}]]];
-  const bt=([n,w])=>`<button class="chip${rkey(w)===rkey(S.w)?" on":""}" data-w="${w.tf},${w.oro},${w.bond||0},${w.cash||0},${w.mix||0},${w.pur||0}">${n}</button>`;
+  const bt=([n,w])=>`<button class="chip${rkey(w)===rkey(S.w)?" on":""}${isPref(w)?" pref":""}" data-w="${w.tf},${w.oro},${w.bond||0},${w.cash||0},${w.mix||0},${w.pur||0}">${n}</button>`;
   document.getElementById("chips").innerHTML=ch.map(z=>`<div style="display:flex;gap:8px;flex-wrap:wrap">${(Array.isArray(z[0])?z:[z]).map(bt).join("")}</div>`).join("");
   document.getElementById("lconf").innerHTML=S.conf.map((w,i)=>`<span class="cc">${nome(w)}<button data-i="${i}" aria-label="togli">×</button></span>`).join(" ");
   const gia=S.conf.some(w=>rkey(w)===rkey(S.w));
@@ -945,7 +947,7 @@ function assic(x,s){
    `<div><b>Rimborso</b><small>${k==1?"nel periodo peggiore":ART(k,"nei")+" "+k+" periodi peggiori"} dell'${AZN()}</small></div><span class="pil ${tono(rimb)}">${fs(rimb)}</span>`+
    `<div><b>Pareggio</b><small>periodi in cui rende almeno quanto l'${AZN()}</small></div><span class="pil ${par>=50?"v":"g"}">${Math.round(par)}%</span>`;
 }
-const COL={acc:["#0A87C8","rgba(10,135,200,.24)"],conf:["#E8833A","rgba(232,131,58,.22)"],ben:["rgba(140,140,140,.75)","rgba(140,140,140,.24)"]};
+const COL={acc:["#0A87C8","rgba(10,135,200,.24)"],conf:["#E8833A","rgba(232,131,58,.22)"],pref:["#5FB28C","rgba(95,178,140,.28)"],ben:["rgba(140,140,140,.75)","rgba(140,140,140,.24)"]};
 /* tooltip del box plot (scelta D): un piccolo box plot coi valori scritti sopra (peggiore, 25°, mediana, 75°, migliore),
    poi media e metà dei casi; virgolette semplici perche' va dentro data-t */
 function TIPB(nome,col,fil,k,nd,v,t,media,tc){const u=k==="O"?"":"%",W=236,a=v[0],b=v[v.length-1],x=z=>12+(b>a?(z-a)/(b-a):.5)*(W-24);
@@ -1013,7 +1015,7 @@ function assiComuni(k){const c=[k,S.h,S.vista,S.cq,S.modo,S.val].join("|");if(AS
 function righeConfronto(x){
   const m=maschera(S.h),R=[];
   /* stesso ordine della barra del confronto (utente 22/11): azioni decrescenti, a parita' piu' MSCI/S&P, poi meno TF */
-  for(const w of [...(S.lista&&S.lista.length?S.lista:[S.w])].sort((a,b)=>az(b)-az(a)||sp(b)-sp(a)||a.tf-b.tf))if(rkey(w)!==rkey(SP0)&&rkey(w)!=="b40")R.push(rkey(w)===rkey(S.w)?{nome:nome(w),tipo:"acc",z:x}:{nome:nome(w),tipo:"conf",z:st(dati(w),S.h,m)});
+  for(const w of [...(S.lista&&S.lista.length?S.lista:[S.w])].sort((a,b)=>az(b)-az(a)||sp(b)-sp(a)||a.tf-b.tf))if(rkey(w)!==rkey(SP0)&&rkey(w)!=="b40")R.push(rkey(w)===rkey(S.w)?{nome:nome(w),tipo:"acc",z:x,pref:isPref(w)}:{nome:nome(w),tipo:"conf",z:st(dati(w),S.h,m),pref:isPref(w)});
   // i benchmark restano sempre in fondo, nel loro posto (utente 21/11): se scelti cambiano solo colore
   const s0=rkey(S.w)===rkey(SP0),s6=rkey(S.w)==="b40";
   R.push({nome:AZN(),tipo:s0?"acc":"ben",z:s0?x:st(dati(SP0),S.h,m),sp:1,bench:1});
@@ -1030,11 +1032,11 @@ function boxplot(x,s){
       return {q1,q3,lo,hi,med:q(v,.5),out:v.filter(z=>z<lo||z>hi)};});
     const {a0,a1}=assiComuni(k),pp=v=>100*(Math.min(Math.max(v,a0),a1)-a0)/(a1-a0);   // i punti oltre la scala comune stanno sul bordo
     h+=`<div class="bxt">${tit}</div>`;let ben=false;
-    R.forEach((r,i)=>{const t=sts[i],[col,fil]=COL[r.tipo];
+    R.forEach((r,i)=>{const t=sts[i],vd=false,[col,fil]=COL[r.tipo];   // v2.01 (utente): nei box plot la preferita come le altre
       if(r.bench&&!ben){ben=true;h+=`<div class="bxs">benchmark</div>`;}
-      const tip=TIPB(r.nome,col,fil,k,nd,[...r.z[k]].sort((a,b)=>a-b),t,r.val[k],r.tipo==="acc"?"#0A87C8":r.tipo==="conf"?"#C0661F":"");
+      const tip=TIPB(r.nome,col,fil,k,nd,[...r.z[k]].sort((a,b)=>a-b),t,r.val[k],r.tipo==="acc"?"#0A87C8":vd?"#2F8F68":r.tipo==="conf"?"#C0661F":"");
       const cv=r.sp?"opacity:.7;":`font-weight:700;color:${r.val[k]>vs[k]?"var(--vT)":"var(--rT)"};`;
-      h+=`<div class="bx"><span class="nm" style="${r.tipo==="acc"?"font-weight:700;color:#0A87C8":r.tipo==="conf"?"font-weight:600;color:#C0661F":"opacity:.8"}">${r.nome}</span>
+      h+=`<div class="bx"><span class="nm" style="${r.tipo==="acc"?"font-weight:700;color:#0A87C8":vd?"font-weight:600;color:var(--prefT)":r.tipo==="conf"?"font-weight:600;color:#C0661F":"opacity:.8"}">${r.nome}</span>
         <div style="position:relative;height:34px" data-t="${tip}"><div style="position:absolute;top:-3px;bottom:-3px;left:${pp(0)}%;border-left:1px dashed rgba(140,140,140,.6);pointer-events:none"></div>
         <div style="position:absolute;top:16px;left:${pp(t.lo)}%;width:${pp(t.hi)-pp(t.lo)}%;height:2px;background:${col};opacity:.75;pointer-events:none"></div>
         <div style="position:absolute;top:7px;left:${pp(t.lo)}%;width:2px;height:20px;background:${col};opacity:.75;pointer-events:none"></div>
@@ -1406,7 +1408,7 @@ const GLOSS=[["Azioni","Quote di proprietà di un'azienda: si guadagna con i div
  ["Fattori","Azioni scelte con regole che storicamente hanno reso di più: quelle a buon mercato (value) e quelle in salita (momentum). Qui sono sempre il 30% della quota azionaria, metà value e metà momentum: con il 50% di azioni sono il 15% del portafoglio, con il 70% il 21%."],
  ["Trend following","Una strategia che su molti mercati (azioni, obbligazioni, valute, materie prime) compra ciò che sale e vende, anche allo scoperto, ciò che scende. Nelle crisi lunghe le azioni scendono per mesi: la strategia si mette dalla parte della discesa e guadagna. Per questo è quasi indipendente dalle azioni e fa da assicurazione. I fondi (ETF) costano di più, circa 1,5% l'anno, già tolto nei numeri: è il prezzo dell'assicurazione."],
  ["Oro","Non paga dividendi né interessi, ma è un bene reale: non può essere stampato e mantiene nel tempo un potere d'acquisto. Storicamente è un bene rifugio e può proteggere dall'inflazione. È però molto altalenante: dopo il 1980 è rimasto giù per vent'anni."],
- ["Ribilanciamento","Riportare i pesi del portafoglio a quelli iniziali vendendo ciò che è cresciuto e comprando il resto. Costa tasse. Qui di base a bande del 10%: solo quando un peso si allontana di oltre 10 punti, così il portafoglio non scivola verso le azioni."],
+ ["Ribilanciamento","Riportare i pesi del portafoglio a quelli iniziali vendendo ciò che è cresciuto e comprando il resto. Costa tasse. Qui di base ogni gennaio, così il portafoglio non scivola verso le azioni; a bande del 10% si ribilancia solo quando un peso si allontana di oltre 10 punti."],
  ["Rango","La posizione del portafoglio fra i 503 possibili. Per ogni misura (rendimento annuo, drawdown e Sortino medi, su 10 e 20 anni, su tutta la storia e dal 2000) si guarda quanto il portafoglio è lontano dal migliore, da 0 (è il migliore) a 1 (è il peggiore); si sommano le distanze e la somma più bassa è il 1°. Così contano le differenze vere, non quanti portafogli ci sono in mezzo. Fra i portafogli che valgono quanto il 1° (la differenza sta nel rumore statistico) vengono prima quelli <b>robusti</b>: sopra la frontiera azioni/bond in modo netto e meglio della metà dei 503, sia prima sia dopo il 1950. Dalle impostazioni si può dare peso doppio al periodo dal 2000, se si pensa che il passato recente conti di più del lontano (una scelta, non una certezza)."],
  ["CAPE","Il prezzo della borsa diviso per gli utili medi delle aziende negli ultimi 10 anni, corretti per l'inflazione: dice quanto si paga ogni euro di utile. Più è alto, più la borsa è cara. Storicamente, partendo da valutazioni alte, i rendimenti dei 10-20 anni successivi sono stati in media più bassi: nei nostri dati chi è partito nel quarto più caro ha avuto circa 1,4% l'anno su 10 anni e 3% su 20, contro circa 8% partendo nel quarto più economico (reale, dopo le tasse). Non è una regola per il tempismo: la borsa può restare cara a lungo. Oggi il CAPE è fra i più alti della storia (circa 44)."],
  ["Sortino","Il rendimento annuo diviso per le oscillazioni dei soli mesi negativi: misura quanto si guadagna per ogni unità di discese. Più è alto, meglio è. A differenza della volatilità classica non penalizza i mesi in cui si sale."],
@@ -1570,14 +1572,14 @@ document.getElementById("fgui").onclick=()=>{foglio(false);tour(0);};document.ge
 document.getElementById("tourvelo").onclick=()=>{if(document.getElementById("gloss").classList.contains("on"))glossario(false);};
 addEventListener("scroll",()=>{if(tip.style.display!=="none")tip.style.display="none";document.querySelectorAll("#ov").forEach(g=>g.remove());},{passive:true});
 segOn("tema",S.tema);segOn("az",S.az);
-// si parte dal primo per rango su tutta la storia (utente), per l'azionario, la valuta e il ribilanciamento correnti
-azionario();{const p1=TUTTI.find(w=>ranghi(1)[rkey(w)]===1);S.w={...p1,mix:0};}
+// prima si partiva dal primo per rango su tutta la storia (utente); dalla v2.01 dalla preferita, per l'azionario, la valuta e il ribilanciamento correnti
+azionario();S.w={...PREF,mix:0};   // v2.01 (utente): si parte dalla preferita, 20·15·15·0
 S.cq=CQO(S.h);segOn("bcape",S.cq);   // all'apertura: periodi partiti col CAPE nel quarto di oggi (utente 20/11)
 tutto();
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="1.97";
+const VNUM="2.02";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   const b=document.getElementById("nuova");
