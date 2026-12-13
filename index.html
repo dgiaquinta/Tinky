@@ -185,7 +185,10 @@ box-shadow:0 4px 16px rgba(0,0,0,.18);display:none;z-index:30}
 .nuova{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,24px);opacity:0;
 transition:opacity .3s,transform .3s cubic-bezier(.3,.7,.2,1);z-index:20;border:0;border-radius:999px;background:#0A87C8;color:#fff;
 padding:9px 18px;font-family:inherit;font-size:13.5px;font-weight:600;white-space:nowrap;box-shadow:0 6px 18px rgba(16,24,40,.25);pointer-events:none}
-.nuova.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.nuova.attesa{opacity:.6}
+.nuova.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}/* v2.03 (utente: "premendoci sopra diventa mezza trasparente e si blocca qualche secondo"): al tocco la pastiglia si riempie
+   d'azzurro chiaro mentre il service worker nuovo scarica l'app (messaggi tk-agg, prepara_pages_v2.py); finche' non ne arriva
+   uno scorre una striscia. Prima andava al 60% di opacita' */
+.nuova{overflow:hidden;isolation:isolate}.nvf{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0)*100%);z-index:-1;border-radius:inherit;background:#5CB8E6;transition:width .25s linear}.nuova.indet .nvf{width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:nvScorre 1.1s linear infinite}@keyframes nvScorre{from{transform:translateX(-100%)}to{transform:translateX(250%)}}@media (prefers-reduced-motion:reduce){.nuova.indet .nvf{animation:none;width:100%;opacity:.3}}.nvt{position:relative}
 /* impostazioni aperte (utente 22/11): su iPhone tirando la pagina verso il basso tutto si muoveva tranne il pannello
    (fisso); a pannello aperto la pagina non scorre e non rimbalza, scorre solo il pannello */
 html.bloccata,html.bloccata body{overscroll-behavior:none}   /* niente overflow:hidden: staccava la barra in cima (sticky) */
@@ -481,7 +484,7 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
 <div id="tip"></div>
 <div id="tourvelo"></div><div id="tourhl"></div><div id="tourbox"></div><div id="gloss"></div>
 <div id="velo"></div>
-<button id="nuova" class="nuova">Nuova versione <b></b> · tocca per aggiornare</button>
+<button id="nuova" class="nuova"><i class="nvf"></i><span class="nvt">Nuova versione <b></b> · tocca per aggiornare</span></button>
 <div id="foglio">
   <div class="fr"><span>Azionario</span><div class="seg" id="az"><button data-v="w" class="on">MSCI World</button><button data-v="sp">S&amp;P 500</button></div></div>
   <div class="fr"><span>Valuta</span><div class="seg" id="val"><button data-v="eur" class="on">€</button><button data-v="usd">$</button></div></div>
@@ -491,7 +494,7 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
   <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="annuale" class="on">gennaio</button><button data-v="banda10">banda 10%</button><button data-v="nessuno">mai</button></div></div>
   <div class="fr"><span>Guida</span><div class="seg" style="grid-auto-flow:column"><button id="fgui" class="on" style="background:var(--carta);color:var(--blu)">avvia il tour</button><button id="fglo">glossario</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione 2.02 · 08/12/2026 · dati a ottobre 2026</div>
+  <div class="ver" id="ver">versione 2.03 · 13/12/2026 · dati a ottobre 2026</div>
   <div class="maniglia"></div>
 </div>
 <script>
@@ -1579,18 +1582,24 @@ tutto();
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="2.02";
+const VNUM="2.03";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-  const b=document.getElementById("nuova");
+  /* v2.03: la pastiglia in tre fasi (0 nuova versione, 1 aggiornamento, 2 aggiornata) */
+  const b=document.getElementById("nuova"),t=b.querySelector(".nvt");let nv="",fase=0;
+  const scrivi=()=>{t.innerHTML=fase===1?"Aggiornamento…":fase===2?"Aggiornata":`Nuova versione <b>${nv}</b> · tocca per aggiornare`;};
   const prova=()=>fetch("versione.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
-    if(j&&j.v&&j.v!==VNUM){b.querySelector("b").textContent=j.v;requestAnimationFrame(()=>b.classList.add("on"));}}).catch(()=>{});
+    if(j&&j.v&&j.v!==VNUM&&!fase){nv=j.v;scrivi();requestAnimationFrame(()=>b.classList.add("on"));}}).catch(()=>{});
   prova();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")prova();});
-  b.onclick=async()=>{b.classList.add("attesa");
+  /* il service worker nuovo dice quanto ha scaricato (tk-agg, p da 0 a 1); finche' non lo dice, una striscia scorre */
+  if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("message",e=>{const d=e.data;
+      if(fase===1&&d&&d.tipo==="tk-agg"){b.classList.remove("indet");b.style.setProperty("--p",d.p);}});
+    try{navigator.serviceWorker.startMessages();}catch(e){}}
+  b.onclick=async()=>{if(fase)return;b.style.minWidth=b.offsetWidth+"px";fase=1;scrivi();b.classList.add("attesa","indet");
     try{const r="serviceWorker" in navigator?await navigator.serviceWorker.getRegistration():null;
       if(r){await r.update();const w=r.installing||r.waiting;
         if(w)await new Promise(ok=>{if(w.state==="activated")return ok();w.addEventListener("statechange",()=>{if(w.state==="activated"||w.state==="redundant")ok();});setTimeout(ok,15000);});}}catch(e){}
-    location.reload();};})();
+    fase=2;scrivi();b.classList.remove("indet");b.style.setProperty("--p",1);setTimeout(()=>location.reload(),350);};})();
 </script>
 </body>
 </html>
