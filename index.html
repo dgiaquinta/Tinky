@@ -230,7 +230,10 @@ box-shadow:0 10px 24px rgba(16,24,40,.18);max-height:80vh;overflow-y:auto}
 #cbar.via{opacity:0;max-height:0;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-top-width:0;pointer-events:none}
 .cambio .vuoto{font-size:12px;color:var(--nota)}
 #foglio .ver{font-size:11.5px;color:var(--nota);opacity:.75;text-align:center;margin-top:10px}
-#foglio .fnota{font-size:11.5px;color:var(--nota);text-align:right;margin:-3px 0 5px}#foglio .fnota:empty{display:none}   /* v2.08: scaricamento della nuvola estesa */
+#foglio .fnota{font-size:11.5px;color:var(--nota);text-align:right;margin:0;max-height:0;opacity:0;overflow:hidden;
+transition:max-height .3s cubic-bezier(.3,.7,.2,1),opacity .2s ease,margin .3s cubic-bezier(.3,.7,.2,1)}
+#foglio .fnota.on{max-height:4em;opacity:1;margin:-3px 0 5px}   /* v2.08: scaricamento della nuvola estesa; v2.11: si apre e si chiude scorrendo */
+@media (prefers-reduced-motion:reduce){#foglio .fnota{transition:none}}
 #foglio .fr{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:6px;padding:7px 0;border-top:1px solid var(--fil);font-size:13px;font-weight:600}
 #foglio .fr:first-child{border-top:0;margin-top:8px}
 #foglio .fr .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;justify-self:end;width:200px;gap:2px;margin:0;padding:2px;border-radius:999px;background:rgba(140,140,140,.14)}
@@ -501,7 +504,7 @@ box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);color:var(
   <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="annuale" class="on">gennaio</button><button data-v="banda10">banda 10%</button><button data-v="nessuno">mai</button></div></div>
   <div class="fr"><span>Guida</span><div class="seg" style="grid-auto-flow:column"><button id="fgui" class="on" style="background:var(--carta);color:var(--blu)">avvia il tour</button><button id="fglo">glossario</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione 2.10 · 18/12/2026 · dati a ottobre 2026</div>
+  <div class="ver" id="ver">versione 2.11 · 18/12/2026 · dati a ottobre 2026</div>
   <div class="maniglia"></div>
 </div>
 <script>
@@ -1571,15 +1574,30 @@ for(const [id,p,cast] of [["az","az",String],["tema","tema",String],["p2k","p2k"
   document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{S[p]=cast(b.dataset.v);segOn(id,b.dataset.v);tutto();});
 /* v2.08: la nuvola, base o estesa; l'estesa la prima volta si scarica (ESTMB MB per azionario). Con la nuvola estesa scelta,
    cambiando azionario si aspetta il suo file prima di ridisegnare; senza rete si resta sulla base (la scelta non si perde) */
-const nuvNota=t=>{const e=document.getElementById("nuvnota");if(e)e.textContent=t;};
-const nuvKo=()=>{S.nuv="base";segOn("nuv","base");nuvNota("Non riesco a scaricare la nuvola estesa: la prima volta serve la rete.");};
+/* v2.11 (utente: "Su tinky quando passo da nuvola base a estesa la riga si espande e diventa più alta per una frazione di
+   tempo"): la nota "Scarico la nuvola estesa" compariva e spariva dopo un quarto di secondo (il file arriva dalla cache del
+   telefono) e il foglio delle impostazioni si allungava di 19 px e tornava indietro di colpo. Ora la nota compare solo se lo
+   scaricamento dura piu' di 0,6 s, e si apre e si chiude scorrendo (altezza e trasparenza, 0,3 s); il testo si toglie a
+   chiusura finita. Una volta aperta resta almeno 0,5 s; si apre e si chiude dopo il ridisegno della pagina (cosi' lo
+   scorrimento non scatta); NUVID: se nel frattempo si torna alla base, la nota di uno scaricamento vecchio non compare */
+let NUVT=0,NUVID=0;
+const dopoRidisegno=f=>requestAnimationFrame(()=>requestAnimationFrame(f));   // due fotogrammi: dopo l'impaginazione del ridisegno
+const nuvNota=t=>{const e=document.getElementById("nuvnota");if(!e)return;clearTimeout(NUVT);
+  if(t){e.textContent=t;e.classList.add("on");}
+  else{e.classList.remove("on");NUVT=setTimeout(()=>{if(!e.classList.contains("on"))e.textContent="";},MOTO?320:0);}};
+const nuvAttesa=(a,ok,ko)=>{const id=++NUVID;let vista=0;
+  const t=setTimeout(()=>{if(id===NUVID){vista=performance.now();nuvNota(`Scarico la nuvola estesa (${ESTMB[a]} MB)…`);}},600);
+  caricaX(a).then(()=>{clearTimeout(t);ok();const chiudi=()=>dopoRidisegno(()=>{if(id===NUVID)nuvNota("");});
+    if(vista)setTimeout(chiudi,Math.max(0,500-(performance.now()-vista)));else chiudi();},
+    ()=>{clearTimeout(t);ko();});};
+const nuvKo=()=>{S.nuv="base";segOn("nuv","base");dopoRidisegno(()=>nuvNota("Non riesco a scaricare la nuvola estesa: la prima volta serve la rete."));};
 document.querySelectorAll("#nuv button").forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v===S.nuv)return;S.nuv=v;segOn("nuv",v);
   try{localStorage.setItem("lump_nuv",v);}catch(e){}
-  const a=azk();if(v==="base"||XOK[a]){nuvNota("");tutto();return;}
-  nuvNota(`Scarico la nuvola estesa (${ESTMB[a]} MB)…`);caricaX(a).then(()=>{nuvNota("");if(S.nuv==="estesa")tutto();},()=>{nuvKo();tutto();});});
+  const a=azk();if(v==="base"||XOK[a]){NUVID++;nuvNota("");tutto();return;}
+  nuvAttesa(a,()=>{if(S.nuv==="estesa")tutto();},()=>{nuvKo();tutto();});});
 document.querySelectorAll("#az button").forEach(b=>{const g=b.onclick;b.onclick=()=>{const a=b.dataset.v==="sp"?"sp":"w";
   if(S.nuv!=="estesa"||XOK[a]){g();return;}
-  segOn("az",b.dataset.v);nuvNota(`Scarico la nuvola estesa (${ESTMB[a]} MB)…`);caricaX(a).then(()=>{nuvNota("");g();},()=>{nuvKo();g();});};});
+  segOn("az",b.dataset.v);nuvAttesa(a,g,()=>{nuvKo();g();});};});
 document.querySelectorAll("#qbv button").forEach(b=>b.onclick=()=>{if((S.qbv||"q")===b.dataset.v)return;S.qbv=b.dataset.v;segOn("qbv",b.dataset.v);
   const w=document.getElementById("qbw"),t=document.getElementById("qbt");w.style.height=w.offsetHeight+"px";t.style.opacity=0;
   setTimeout(()=>{riq(maschera(S.h,null,0));w.style.height=t.offsetHeight+"px";t.style.opacity=1;setTimeout(()=>w.style.height="",380);},MOTO?180:0);});
@@ -1686,7 +1704,7 @@ Promise.resolve(window.TKPRONTO).then(()=>setTimeout(capeSerale,0));   // v2.10:
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="2.10";
+const VNUM="2.11";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   /* v2.03: la pastiglia in tre fasi (0 nuova versione, 1 aggiornamento, 2 aggiornata) */
