@@ -594,7 +594,7 @@ body{background-color:var(--carta);background-image:linear-gradient(var(--fondo)
   <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="annuale" class="on">gennaio</button><button data-v="banda10">banda 10%</button><button data-v="nessuno">mai</button></div></div>
   <div class="fr"><span>Guida</span><div class="seg" style="grid-auto-flow:column"><button id="fgui" class="on" style="background:var(--carta);color:var(--blu)">avvia il tour</button><button id="fglo">glossario</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione 2.17 · 24/12/2026 · dati a ottobre 2026</div>
+  <div class="ver" id="ver">versione 2.18 · 24/12/2026 · dati a ottobre 2026</div>
   <div class="maniglia"></div>
 </div>
 <script>
@@ -741,7 +741,7 @@ function pesi(){
   const R0=R;
   /* preset (utente 21/11): il primo del rango scelto e due fissi, per quota azionaria crescente e, a pari quota, rango migliore */
   const pre=[primo,{tf:10,oro:10,bond:10,cash:10},{tf:15,oro:15,bond:10,cash:0},{tf:15,oro:15,bond:15,cash:0},PREF,TEMP].filter((w,i,a)=>a.findIndex(z=>rkey(z)===rkey(w))===i).sort((a,b)=>az(a)-az(b)||(R0[rkey(a)]||999)-(R0[rkey(b)]||999));
-  const ch=[pre.map(w=>[FUORI(w)?`<b>${nome(w)}</b> (${az(w)-fa(w)}·F${fa(w)}·${w.tf}·${w.oro}·${w.bond}·${w.cash})`:`<b>${nome(w)}</b> (${isPref(w)?`${az(w)}·${w.tf}·${w.oro}·${w.bond}·${w.cash}, `:""}${R0[rkey(w)]}°)`,w]),
+  const ch=[pre.map(w=>[FUORI(w)?`<b>${nome(w)}</b> (${az(w)}·${w.tf}·${w.oro}·${w.bond}·${w.cash})`:`<b>${nome(w)}</b> (${isPref(w)?`${az(w)}·${w.tf}·${w.oro}·${w.bond}·${w.cash}, `:""}${R0[rkey(w)]}°)`,w]),
     [[`<b>${AZN()}</b>`,SP0],["<b>60/40</b>",{tf:0,oro:0,bond:0,cash:0,mix:40}]]];
   const bt=([n,w])=>`<button class="chip${rkey(w)===rkey(S.w)?" on":""}${isPref(w)?" pref":""}" data-w="${w.tf},${w.oro},${w.bond||0},${w.cash||0},${w.mix||0},${w.pur||0}">${n}</button>`;
   document.getElementById("chips").innerHTML=ch.map(z=>`<div style="display:flex;gap:8px;flex-wrap:wrap">${(Array.isArray(z[0])?z:[z]).map(bt).join("")}</div>`).join("");
@@ -1979,7 +1979,7 @@ Promise.resolve(window.TKPRONTO).then(()=>setTimeout(capeSerale,0));   // v2.10:
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="2.17";
+const VNUM="2.18";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   /* v2.03: la pastiglia in tre fasi (0 nuova versione, 1 aggiornamento, 2 aggiornata) */
