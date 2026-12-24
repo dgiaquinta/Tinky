@@ -168,6 +168,9 @@ svg text{font:12px "Source Sans 3",system-ui,sans-serif;fill:var(--nota)}
 #tip .bxtip .tr:first-of-type{border-top:0}#tip .bxtip .tr b{font-weight:700}
 #tip{min-width:180px;max-width:300px;line-height:1.4;position:fixed;pointer-events:none;background:var(--carta);color:var(--testo);border-radius:12px;padding:9px 12px;font-size:13px;
 box-shadow:0 4px 16px rgba(0,0,0,.18);display:none;z-index:30}
+/* v2.01: al buio il riquadro si stacca dalla carta sotto: aveva lo stesso colore e l'ombra non si vede */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #tip{background:#232A34;box-shadow:0 0 0 1px rgba(255,255,255,.11),0 8px 24px rgba(0,0,0,.6)}}
+:root[data-theme="dark"] #tip{background:#232A34;box-shadow:0 0 0 1px rgba(255,255,255,.11),0 8px 24px rgba(0,0,0,.6)}
 </style>
 <style>
 .seg.mini{display:inline-flex;margin:0;gap:14px}.seg.mini button{padding:3px 0 4px;font-size:13px}
@@ -591,7 +594,7 @@ body{background-color:var(--carta);background-image:linear-gradient(var(--fondo)
   <div class="fr"><span>Ribilanciamento</span><div class="seg" id="rib"><button data-v="annuale" class="on">gennaio</button><button data-v="banda10">banda 10%</button><button data-v="nessuno">mai</button></div></div>
   <div class="fr"><span>Guida</span><div class="seg" style="grid-auto-flow:column"><button id="fgui" class="on" style="background:var(--carta);color:var(--blu)">avvia il tour</button><button id="fglo">glossario</button></div></div>
   <div class="fr"><span>Tema</span><div class="seg" id="tema"><button data-v="light">☀︎ chiaro</button><button data-v="dark">☾ scuro</button><button data-v="auto" class="on">auto</button></div></div>
-  <div class="ver" id="ver">versione 2.16 · 24/12/2026 · dati a ottobre 2026</div>
+  <div class="ver" id="ver">versione 2.17 · 24/12/2026 · dati a ottobre 2026</div>
   <div class="maniglia"></div>
 </div>
 <script>
@@ -813,7 +816,7 @@ function nuvola(){
   const pt=w=>{const x=st(dati(w),S.h,m10);return [X(x.dd),Y(x.irr)];};
   const [x1,y1]=pt(S.w);
   g+=`<g data-m="sel" transform="translate(${x1.toFixed(2)},${y1.toFixed(2)})"><circle r="6" fill="#174F8F" stroke="var(--carta)" stroke-width="2.2"/><circle r="8.3" fill="none" stroke="#174F8F" stroke-width="1.4"/></g>`;   // scivola nella nuova posizione
-  for(const p of P)g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="9" fill="transparent" data-w="${p[2].tf},${p[2].oro},${p[2].bond},${p[2].cash}" data-t="${TIP(nome(p[2]),[["rango",R[rkey(p[2])]+"°"],["rendimento annuo",f(p[1])+"%"],["drawdown medio",f(p[0],1)+"%"]],"","azioni · TF · oro · Treasury · T-bill. Tocca per sceglierlo")}"/>`;
+  for(const p of P)g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="9" fill="transparent" data-w="${p[2].tf},${p[2].oro},${p[2].bond},${p[2].cash}" data-t="${TIP(nome(p[2]),[["rango",R[rkey(p[2])]+"°"],["rendimento annuo",f(p[1])+"%"],["drawdown medio",f(p[0],1)+"%"]],"",(NOMEX[kx(p[2])]?`${az(p[2])}·${p[2].tf}·${p[2].oro}·${p[2].bond}·${p[2].cash}, `:"")+"azioni · TF · oro · Treasury · T-bill")}"/>`;
   g+="</g>";svg._map={W,H,mL,mR,mT,mB,xa,xb,ya,yb};document.getElementById("nzr").classList.toggle("on",!!ZN);svg.style.touchAction=ZN?"none":"pan-y";   /* zoomato: un dito sposta la vista invece della pagina */
   animaSvg(svg,g);
   const n=m10.filter(Boolean).length;
@@ -962,8 +965,9 @@ function componenti(){
   const LO=Math.min(-1,...CS.flatMap(x=>x.crisi.map(e=>Math.min(e.ms,neg(e.c))))),HI=Math.max(1,...CS.flatMap(x=>x.crisi.map(e=>pos(e.c))))*1.1;
   const LR=Math.min(-.5,...CS.map(x=>neg(x.resto.c))),HR=Math.max(.5,...CS.map(x=>Math.max(x.resto.ms,pos(x.resto.c))));
   const P=U.filter(([k])=>CR.some(e=>e.p[k]>1e-9));   // tooltip: solo i componenti dell'allocazione scelta
-  const tipC=e=>TIP(e.nome+" · "+e.a+" → "+e.b,P.map(([k])=>[CCN[k](),fsd(e.c[k])+" punti"]).concat([["portafoglio",fsd(e.tot)+"%"],[AZN(),ff(e.ms)+"%"]]),null,"punti guadagnati o persi da ogni componente nella crisi");
-  const tipR=()=>TIP("Resto dei mesi",P.map(([k])=>[CCN[k](),fsd(R.c[k],2)]).concat([["portafoglio",fsd(R.tot,2)],[AZN(),ff(R.ms,2)]]),null,`punti l'anno ${ART(R.mesi,"nei")} ${R.mesi} mesi fuori dai bear market`);
+  /* v2.01: nel tooltip solo cio' che in quella vista non si legge gia': nelle barre i componenti, nella tabella (n) il nome della crisi, il portafoglio e l'azionario */
+  const tipC=(e,n)=>TIP(e.nome+" <span style='font-weight:400;font-size:12px;color:var(--nota);white-space:nowrap'>"+e.a+" → "+e.b+"</span>",n?[["portafoglio",fsd(e.tot)+"%"],[AZN(),ff(e.ms)+"%"]]:P.map(([k])=>[CCN[k](),fsd(e.c[k])+" punti"]));
+  const tipR=n=>TIP("Resto dei mesi, punti l'anno",n?[["portafoglio",fsd(R.tot,2)],[AZN(),fsd(R.ms,2)]]:P.map(([k])=>[CCN[k](),fsd(R.c[k],2)]));
   const box=document.getElementById("ccb"),firma=[U.map(u=>u[0]).join(),S.az,LO.toFixed(3),HI.toFixed(3),LR.toFixed(3),HR.toFixed(3)].join("|");
   const sch=(lo,hi,tr)=>{const z=-lo/(hi-lo)*100;return `<div class="dv">${tr<0?`<div class="tr"></div>`:`<div class="tr p"></div>`}<div class="la" style="width:${z}%"><div class="ln">${U.map(([k,,col])=>`<span data-c="${k}" style="background:${col}"></span>`).join("")}</div></div><div class="ra" style="width:${100-z}%"><div class="ps">${U.map(([k,,col])=>`<span data-c="${k}" style="background:${col}"></span>`).join("")}</div></div><div class="z" style="left:calc(${z}% - .75px)"></div></div>`;};
   if(box.dataset.f!==firma){   // struttura nuova solo se cambiano componenti o scale (azionario, valuta, elenco a confronto)
@@ -983,8 +987,8 @@ function componenti(){
   metti(righe[CR.length],R.c,LR,HR,R.ms,R.tot,R.ms,1,tipR());
   // Numeri: stesse colonne per tutte le allocazioni a confronto
   let g=`<div class="c3" style="grid-template-columns:40px repeat(${U.length},1fr) 52px"><span></span>`+U.map(([k,,col,s])=>`<span class="h" style="color:${TXT[col]||col}">${k==="azioni"?AZC().slice(0,2):s}</span>`).join("")+`<span class="h">vs ${AZC()}</span>`;
-  for(const e of CR)g+=`<span class="an" data-t="${tipC(e)}">${e.anno}</span>`+U.map(([k])=>e.p[k]>1e-9?`<span class="pil ${tono2(e.c[k],.5)}">${fsd(e.c[k])}</span>`:`<span class="pil n0">—</span>`).join("")+`<span class="pil ${tono2(e.tot-e.ms,.5)}">${fsd(e.tot-e.ms)}</span>`;
-  g+=`<span class="sep"></span><span class="an" style="font-size:11.5px;line-height:1.15" data-t="${tipR()}">resto<br>l'anno</span>`+U.map(([k])=>CR.some(e=>e.p[k]>1e-9)?`<span class="pil ${tono2(R.c[k],.05)}">${fsd(R.c[k],1)}</span>`:`<span class="pil n0">—</span>`).join("")+`<span class="pil ${tono2(R.tot-R.ms,.05)}">${fsd(R.tot-R.ms,1)}</span></div>`;
+  for(const e of CR){const dt=` data-t="${tipC(e,1)}"`;g+=`<span class="an"${dt}>${e.anno}</span>`+U.map(([k])=>e.p[k]>1e-9?`<span${dt} class="pil ${tono2(e.c[k],.5)}">${fsd(e.c[k])}</span>`:`<span${dt} class="pil n0">—</span>`).join("")+`<span${dt} class="pil ${tono2(e.tot-e.ms,.5)}">${fsd(e.tot-e.ms)}</span>`;}
+  {const dt=` data-t="${tipR(1)}"`;g+=`<span class="sep"></span><span class="an"${dt} style="font-size:11.5px;line-height:1.15">resto<br>l'anno</span>`+U.map(([k])=>CR.some(e=>e.p[k]>1e-9)?`<span${dt} class="pil ${tono2(R.c[k],.05)}">${fsd(R.c[k],1)}</span>`:`<span${dt} class="pil n0">—</span>`).join("")+`<span${dt} class="pil ${tono2(R.tot-R.ms,.05)}">${fsd(R.tot-R.ms,1)}</span></div>`;}
   document.getElementById("ccn").innerHTML=g+`<div class="nota" style="margin-top:10px">Crisi: punti dal picco al minimo delle azioni. Resto: punti l'anno nei mesi fuori dai bear market. ${U.map(([k,,,s])=>(k==="azioni"?AZC().slice(0,2):s)+" "+CCN[k]().toLowerCase().replace("msci","MSCI").replace("s&p","S&P")).join(", ")}.</div>`;
   const nc=document.getElementById("ncc"),tx=`${nome(S.w)} comprato al picco delle azioni e tenuto fino al minimo: punti guadagnati o persi da ogni componente, a sinistra dello zero chi ha perso, a destra chi ha guadagnato. Dietro, in grigio, la caduta dell'${AZN()}. Prima delle tasse. Tocca una barra.`;if(nc.textContent!==tx)nc.textContent=tx;
 }
@@ -1770,13 +1774,21 @@ document.getElementById("bmc").onclick=()=>{const bt=document.getElementById("bm
 const tip=document.getElementById("tip");
 const TIPR=()=>`<b>Come si calcola il rango</b><br>• rendimento annuo (CAGR), drawdown e Sortino medi<br>• su periodi di 10 e 20 anni, sulla storia e dal 2000<br>• per ognuno la distanza dal migliore (0 = migliore, 1 = peggiore)<br>• si sommano: la somma più bassa è il 1°${S.p2k>1?"<br>• ora il dal 2000 pesa ×"+S.p2k+" (impostazioni)":"<br>• il dal 2000 può pesare doppio (impostazioni)"}<br>• per il ribilanciamento e la valuta scelti`;
 const mostra=e=>{const z=e.target.closest&&e.target.closest("[data-t]");let t=z&&z.dataset.t;if(t==="rango")t=TIPR();if(!t){tip.style.display="none";return;}
-  tip.innerHTML=t;tip.style.whiteSpace="";tip.style.maxWidth="";tip.style.display="block";
+  tip.innerHTML=t;tip.style.whiteSpace="";tip.style.maxWidth="";tip.style.left=tip.style.top="0";tip.style.display="block";
   /* misurato dopo averlo riempito: sempre dentro lo schermo (8 px di margine), sopra il dito se c'e' posto, se no sotto */
   const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(e.clientX-w/2,innerWidth-w-8))+"px";
   tip.style.top=(e.clientY-h-16>=8?e.clientY-h-16:Math.min(e.clientY+20,innerHeight-h-8))+"px";};
-for(const gid of ["gbox","gnuv","cst","cbe","bk","kpi","foglio"])   // "cst": tutta la sezione delle crisi (la tabella #crisi non c'e' piu'){const el=document.getElementById(gid);el.addEventListener("pointerdown",mostra);el.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")mostra(e);});}
-{const el=document.getElementById("pgAcq");el.addEventListener("pointerdown",mostra);el.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")mostra(e);});}   // v1.97: i tooltip della pagina Acquisto
-document.addEventListener("pointerdown",e=>{if(!e.target.closest("#gfin,#gbox,#gnuv,#crisi,#bk,#kpi,#foglio [data-t],#pgAcq [data-t]"))tip.style.display="none";});
+/* v2.01 (utente 24/12: "Sì" ai tooltip da correggere): un gestore solo per ogni data-t, in qualsiasi sezione. Prima c'era un elenco di sezioni, e dal modello
+   v1.41 di Tinky un commento in mezzo alla riga lo spegneva. Col dito il tooltip si apre al tocco, cioe' se il dito si alza dove si era posato: scorrere,
+   trascinare o ingrandire non lo apre; si chiude toccando di nuovo lo stesso punto o altrove. Col mouse, passandoci sopra. I grafici col cursore (.gs) hanno
+   il loro, in scorri() */
+{const su=(e,q)=>e.target.closest&&e.target.closest(q),via=()=>{if(tip.style.display!=="block")return;tip.style.display="none";document.querySelectorAll("#ov").forEach(o=>o.remove());};
+  let giu=null,di=null;   /* dove si e' posato il dito, e di chi e' il tooltip aperto */
+  document.addEventListener("pointerdown",e=>{giu=null;if(e.pointerType==="mouse")return;if(su(e,".gs")){di=null;return;}
+    const era=tip.style.display==="block"?di:null;via();if(e.isPrimary)giu=[e.clientX,e.clientY,era];});
+  document.addEventListener("pointerup",e=>{const p=giu;giu=null;if(!p||Math.hypot(e.clientX-p[0],e.clientY-p[1])>10)return;di=su(e,"[data-t]");if(di&&di!==p[2])mostra(e);});
+  document.addEventListener("pointercancel",()=>{giu=null;});
+  document.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||su(e,".gs"))return;if(su(e,"[data-t]"))mostra(e);else via();});}
 // i tooltip (e il cursore dei grafici a scorrimento) si chiudono da soli appena la pagina scorre
 document.getElementById("fgui").onclick=()=>{foglio(false);tour(0);};document.getElementById("fglo").onclick=()=>{foglio(false);glossario(true);};
 document.getElementById("tourvelo").onclick=()=>{if(document.getElementById("gloss").classList.contains("on"))glossario(false);};
@@ -1967,7 +1979,7 @@ Promise.resolve(window.TKPRONTO).then(()=>setTimeout(capeSerale,0));   // v2.10:
 /* app installata e versioni (utente 22/11): su GitHub Pages un service worker (sw.js, scritto da prepara_pages.py) tiene
    la pagina sul telefono, che si apre anche senza rete; a ogni apertura si legge versione.json e, se online c'e' una
    versione piu' nuova, compare la pastiglia per aggiornare. Altrove (anteprime locali) niente, salvo ?sw=1 per le prove. */
-const VNUM="2.16";
+const VNUM="2.17";
 (()=>{if(!(location.hostname.endsWith("github.io")||/[?&]sw=1/.test(location.search)))return;
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   /* v2.03: la pastiglia in tre fasi (0 nuova versione, 1 aggiornamento, 2 aggiornata) */
